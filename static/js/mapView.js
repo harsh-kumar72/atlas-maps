@@ -55,6 +55,66 @@ function buildImmediateRasterFallback(styleName) {
   };
 }
 
+function applyAppleSymbolTypography(layer, isLightMap = true) {
+  if (layer.type !== "symbol") return;
+  const id = layer.id || "";
+  const layout = { ...(layer.layout || {}) };
+  const paint = { ...(layer.paint || {}) };
+
+  const isWater = id.includes("water");
+  const isTransit = id.includes("transit");
+  const isHighwayName = id.startsWith("highway-name");
+  const isCityOrCountry =
+    id.startsWith("label_city") || id.startsWith("label_country");
+  const isSettlementOrPoi =
+    id.startsWith("poi_") ||
+    id === "airport" ||
+    id.startsWith("label_town") ||
+    id.startsWith("label_village") ||
+    id === "label_state" ||
+    id === "label_other";
+
+  // Apple Maps uses upright clean sans typography for POIs, transit, streets & regions
+  if (isCityOrCountry) {
+    layout["text-font"] = ["Noto Sans Bold"];
+    if (id.startsWith("label_country") && layout["text-letter-spacing"] == null) {
+      layout["text-letter-spacing"] = 0.04;
+    }
+  } else if (isSettlementOrPoi || isHighwayName || isTransit) {
+    layout["text-font"] = ["Noto Sans Regular"];
+    if (id === "label_state" && layout["text-letter-spacing"] == null) {
+      layout["text-letter-spacing"] = 0.03;
+    }
+  }
+
+  if (isLightMap) {
+    if (isWater) {
+      paint["text-color"] = "#3a6fa8";
+      paint["text-halo-color"] = "rgba(255, 255, 255, 0.88)";
+      paint["text-halo-width"] = 1.6;
+    } else if (isTransit) {
+      paint["text-color"] = "#0066cc";
+      paint["text-halo-color"] = "rgba(255, 255, 255, 0.92)";
+      paint["text-halo-width"] = 1.5;
+    } else if (id.startsWith("poi_") || id === "airport") {
+      paint["text-color"] = "#48484a";
+      paint["text-halo-color"] = "rgba(255, 255, 255, 0.92)";
+      paint["text-halo-width"] = 1.4;
+    } else if (isHighwayName) {
+      paint["text-color"] = id.includes("path") ? "#7c6f64" : "#3a3a3c";
+      paint["text-halo-color"] = "rgba(255, 255, 255, 0.92)";
+      paint["text-halo-width"] = 1.5;
+    } else if (id.startsWith("label_")) {
+      paint["text-color"] = id === "label_state" || id === "label_other" ? "#48484a" : "#1d1d1f";
+      paint["text-halo-color"] = "rgba(255, 255, 255, 0.92)";
+      paint["text-halo-width"] = 1.7;
+    }
+  }
+
+  layer.layout = layout;
+  layer.paint = paint;
+}
+
 async function resolveStyleSpec(styleName) {
   if (styleName === "dark") {
     try {
@@ -71,19 +131,21 @@ async function resolveStyleSpec(styleName) {
         } else if (id.includes("boundary") || id.includes("admin")) {
           layer.minzoom = 0;
           layer.paint = { ...(layer.paint || {}), "line-color": "rgba(148, 163, 184, 0.55)" };
-        } else if (
-          layer.type === "symbol" &&
-          (id.includes("country") ||
+        } else if (layer.type === "symbol") {
+          applyAppleSymbolTypography(layer, false);
+          if (
+            id.includes("country") ||
             id.includes("continent") ||
             id.includes("ocean") ||
             id.includes("sea") ||
-            id.includes("place"))
-        ) {
-          layer.paint = {
-            ...(layer.paint || {}),
-            "text-color": "#e2e8f0",
-            "text-halo-color": "rgba(6, 17, 33, 0.9)",
-          };
+            id.includes("place")
+          ) {
+            layer.paint = {
+              ...(layer.paint || {}),
+              "text-color": "#e5e5ea",
+              "text-halo-color": "rgba(6, 17, 33, 0.9)",
+            };
+          }
         }
       }
       return fiord;
@@ -135,6 +197,7 @@ async function resolveStyleSpec(styleName) {
         }
 
         if (layer.type === "symbol") {
+          applyAppleSymbolTypography(layer, true);
           const p = layer.paint || {};
           if (typeof p["text-color"] === "string" || p["text-color"] == null) {
             p["text-color"] = [
@@ -142,7 +205,7 @@ async function resolveStyleSpec(styleName) {
               ["zoom"],
               "#ffffff",
               5.2,
-              p["text-color"] || "#1e293b",
+              p["text-color"] || "#1d1d1f",
             ];
           }
           if (typeof p["text-halo-color"] === "string" || p["text-halo-color"] == null) {
@@ -151,7 +214,7 @@ async function resolveStyleSpec(styleName) {
               ["zoom"],
               "rgba(2, 6, 23, 0.9)",
               5.2,
-              p["text-halo-color"] || "rgba(255, 255, 255, 0.85)",
+              p["text-halo-color"] || "rgba(255, 255, 255, 0.92)",
             ];
           }
           layer.paint = p;
@@ -214,6 +277,7 @@ async function resolveStyleSpec(styleName) {
       for (const layer of style.layers || []) {
         const id = layer.id || "";
         if (layer.type === "symbol") {
+          applyAppleSymbolTypography(layer, false);
           layer.paint = {
             ...(layer.paint || {}),
             "text-color": "#ffffff",
@@ -266,6 +330,9 @@ async function resolveStyleSpec(styleName) {
 
       for (const layer of style.layers || []) {
         const id = layer.id || "";
+        if (layer.type === "symbol") {
+          applyAppleSymbolTypography(layer, true);
+        }
         if (layer.type === "raster" && id.includes("natural_earth")) {
           layer.paint = { ...(layer.paint || {}), "raster-opacity": 0.42 };
         }
@@ -687,8 +754,8 @@ export class MapController {
             "fill-extrusion-color": [
               "case",
               ["boolean", ["get", "isTarget"], false],
-              "#2563eb",
-              "#94a3b8",
+              "#007aff",
+              "#c7c7cc",
             ],
             "fill-extrusion-height": ["coalesce", ["get", "height"], 16],
             "fill-extrusion-base": 0,
@@ -710,9 +777,9 @@ export class MapController {
         source: "routes-src",
         filter: ["==", ["get", "selected"], false],
         paint: {
-          "line-color": "#94a3b8",
+          "line-color": "#8e8e93",
           "line-width": 5,
-          "line-opacity": 0.82,
+          "line-opacity": 0.78,
         },
         layout: { "line-cap": "round", "line-join": "round" },
       });
@@ -722,9 +789,9 @@ export class MapController {
         source: "routes-src",
         filter: ["==", ["get", "selected"], true],
         paint: {
-          "line-color": "#1e3a8a",
+          "line-color": "#0051b3",
           "line-width": 9,
-          "line-opacity": 0.92,
+          "line-opacity": 0.94,
         },
         layout: { "line-cap": "round", "line-join": "round" },
       });
@@ -734,7 +801,7 @@ export class MapController {
         source: "routes-src",
         filter: ["==", ["get", "selected"], true],
         paint: {
-          "line-color": "#2563eb",
+          "line-color": "#007aff",
           "line-width": 6,
         },
         layout: { "line-cap": "round", "line-join": "round" },
@@ -756,10 +823,10 @@ export class MapController {
             "match",
             ["get", "severity"],
             3,
-            "#dc2626",
+            "#ff3b30",
             4,
-            "#7c3aed",
-            "#f59e0b",
+            "#af52de",
+            "#ff9500",
           ],
           "circle-stroke-width": 2,
           "circle-stroke-color": "#ffffff",
@@ -778,7 +845,7 @@ export class MapController {
         source: "step-highlight-src",
         paint: {
           "circle-radius": 8,
-          "circle-color": "#f59e0b",
+          "circle-color": "#ff9500",
           "circle-stroke-width": 3,
           "circle-stroke-color": "#ffffff",
         },
@@ -795,14 +862,14 @@ export class MapController {
         type: "fill",
         source: "measure-src",
         filter: ["==", ["geometry-type"], "Polygon"],
-        paint: { "fill-color": "#1a73e8", "fill-opacity": 0.16 },
+        paint: { "fill-color": "#007aff", "fill-opacity": 0.16 },
       });
       this.map.addLayer({
         id: "measure-line",
         type: "line",
         source: "measure-src",
         paint: {
-          "line-color": "#0f172a",
+          "line-color": "#1d1d1f",
           "line-width": 3,
           "line-dasharray": [2, 2],
         },
@@ -816,7 +883,7 @@ export class MapController {
           "circle-radius": 5,
           "circle-color": "#ffffff",
           "circle-stroke-width": 2.5,
-          "circle-stroke-color": "#1a73e8",
+          "circle-stroke-color": "#007aff",
         },
       });
     }
@@ -830,13 +897,13 @@ export class MapController {
         id: "user-accuracy-fill",
         type: "fill",
         source: "user-accuracy-src",
-        paint: { "fill-color": "#1a73e8", "fill-opacity": 0.14 },
+        paint: { "fill-color": "#007aff", "fill-opacity": 0.14 },
       });
       this.map.addLayer({
         id: "user-accuracy-ring",
         type: "line",
         source: "user-accuracy-src",
-        paint: { "line-color": "#1a73e8", "line-width": 1.8, "line-opacity": 0.6 },
+        paint: { "line-color": "#007aff", "line-width": 1.8, "line-opacity": 0.6 },
       });
     }
   }
@@ -1064,7 +1131,7 @@ export class MapController {
       const el = document.createElement("div");
       el.style.cssText =
         "width:18px;height:18px;border-radius:50%;background:" +
-        (item.color || "#ea4335") +
+        (item.color || "#ff3b30") +
         ";border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);cursor:pointer;";
       el.title = item.name || "";
       const marker = new window.maplibregl.Marker({ element: el })
@@ -1140,7 +1207,7 @@ export class MapController {
     if (!this.navMarker) {
       const el = document.createElement("div");
       el.style.cssText =
-        "width:20px;height:20px;border-radius:50%;background:#0f766e;border:3px solid #fff;box-shadow:0 0 0 6px rgba(15,118,110,0.28);";
+        "width:20px;height:20px;border-radius:50%;background:#007aff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(0,122,255,0.28);";
       this.navMarker = new window.maplibregl.Marker({ element: el })
         .setLngLat([lng, lat])
         .addTo(this.map);
@@ -1185,7 +1252,7 @@ export class MapController {
     if (!this.userMarker) {
       const el = document.createElement("div");
       el.style.cssText =
-        "width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 8px rgba(26,115,232,0.22);";
+        "width:16px;height:16px;border-radius:50%;background:#007aff;border:3px solid #fff;box-shadow:0 0 0 8px rgba(0,122,255,0.24);";
       this.userMarker = new window.maplibregl.Marker({ element: el })
         .setLngLat([lng, lat])
         .addTo(this.map);

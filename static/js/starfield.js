@@ -330,7 +330,7 @@ export class HorizonStarfield {
     ctx.stroke();
 
     // Draw bright stars + subtle glow + labels for top stars
-    ctx.font = '500 10px "Inter", -apple-system, sans-serif';
+    ctx.font = '500 10px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif';
     for (const st of projectedNamed.values()) {
       const radius = Math.max(1.1, (2.8 - st.mag) * 0.72);
       if (st.mag <= 1.2) {

@@ -93,6 +93,11 @@ const appState = {
   panoViewer: null,
 };
 
+const AC_ICON_CLOCK = `<span class="ac-icon-badge recent"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.5 1.5"/></svg></span>`;
+const AC_ICON_SEARCH = `<span class="ac-icon-badge"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.5"/><path d="M16 16l-3.1-3.1"/></svg></span>`;
+const AC_ICON_PIN = `<span class="ac-icon-badge pin"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17.5s5.5-4.8 5.5-9.2a5.5 5.5 0 10-11 0c0 4.4 5.5 9.2 5.5 9.2z"/><circle cx="10" cy="8.3" r="1.8"/></svg></span>`;
+const AC_ICON_CLOSE = `<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M14.5 5.5l-9 9M5.5 5.5l9 9"/></svg>`;
+
 const els = {
   searchInput: document.getElementById("search-input"),
   searchClear: document.getElementById("btn-search-clear"),
@@ -340,7 +345,7 @@ async function openPlaceDetails(place, shouldFly = true) {
   appState.selectedPlace = place;
   appState.selectedWeather = null;
   addRecentSearch(store, place);
-  mapCtrl.setMarkers([{ ...place, color: "#ea4335" }]);
+  mapCtrl.setMarkers([{ ...place, color: "#ff3b30" }]);
   loadDestination3DBuildings(place.lat, place.lng, shouldFly);
   const render = () => {
     openDrawer(
@@ -503,12 +508,12 @@ function wireDirectionsEvents() {
       }
       const shown = recents.slice(0, 5);
       box.innerHTML =
-        `<div class="autocomplete-header"><span>Recent Places</span></div>` +
+        `<div class="autocomplete-header"><span>Recents</span></div>` +
         shown
           .map(
             (item, i) => `
           <button class="autocomplete-item" data-wp-hist-idx="${i}">
-            <span>🕒</span>
+            ${AC_ICON_CLOCK}
             <span>
               <div class="autocomplete-item-title">${escapeHtml(item.name)}</div>
               <div class="autocomplete-item-sub">${escapeHtml(item.subtitle || formatCoords(item.lat, item.lng))}</div>
@@ -562,7 +567,7 @@ function wireDirectionsEvents() {
             .map(
               (item, i) => `
             <button class="autocomplete-item" data-wp-ac-idx="${i}">
-              <span>📍</span>
+              ${AC_ICON_PIN}
               <span>
                 <div class="autocomplete-item-title">${escapeHtml(item.name)}</div>
                 <div class="autocomplete-item-sub">${escapeHtml(item.subtitle || formatCoords(item.lat, item.lng))}</div>
@@ -791,7 +796,7 @@ async function runRouteCalculation() {
         lat: wp.lat,
         lng: wp.lng,
         name: wp.label,
-        color: i === 0 ? "#16a34a" : i === appState.directions.waypoints.length - 1 ? "#dc2626" : "#2563eb",
+        color: i === 0 ? "#34c759" : i === appState.directions.waypoints.length - 1 ? "#ff3b30" : "#007aff",
       }))
     );
     const firstR = routes[0];
@@ -916,7 +921,7 @@ async function runTextSearch(query) {
       renderSearchResultsHtml(results, q, store.settings.units)
     );
     mapCtrl.setMarkers(
-      results.map((r) => ({ ...r, color: "#ea4335" })),
+      results.map((r) => ({ ...r, color: "#ff3b30" })),
       (item) => openPlaceDetails(item, true)
     );
     if (results.length > 0) mapCtrl.fitPoints(results);
@@ -939,7 +944,7 @@ async function runCategorySearch(category, centerOverride = null) {
       renderSearchResultsHtml(results, category, store.settings.units)
     );
     mapCtrl.setMarkers(
-      results.map((r) => ({ ...r, color: "#0ea5e9" })),
+      results.map((r) => ({ ...r, color: "#007aff" })),
       (item) => openPlaceDetails(item, true)
     );
     if (results.length > 0) mapCtrl.fitPoints(results);
@@ -1086,7 +1091,7 @@ async function openStreetPhotosModal(lat, lng, label = "", initialIndex = 0, pre
   els.streetModal.classList.remove("hidden");
   document.getElementById("btn-view-360")?.classList.add("active");
   if (els.streetModalTitle) {
-    els.streetModalTitle.textContent = label ? `360° View · ${label}` : "360° Street & Panorama View";
+    els.streetModalTitle.textContent = label ? `Look Around · ${label}` : "Look Around · 360° View";
   }
   if (els.streetModeBadge) {
     els.streetModeBadge.textContent = "Loading…";
@@ -1464,21 +1469,21 @@ function renderSearchHistoryDropdown(filterText = "") {
       return;
     }
     els.autocomplete.innerHTML = `
-      <div class="autocomplete-header"><span>Search History</span></div>
-      <div class="autocomplete-empty">No recent searches yet. Search any place, address, or coordinate above.</div>
+      <div class="autocomplete-header"><span>Recents</span></div>
+      <div class="autocomplete-empty">No recent searches yet. Search any place, address, or coordinates above.</div>
     `;
     els.autocomplete.classList.remove("hidden");
     return;
   }
 
   els.autocomplete.innerHTML =
-    `<div class="autocomplete-header"><span>Search History</span><button type="button" class="text-link-btn" id="btn-clear-search-history">Clear all</button></div>` +
+    `<div class="autocomplete-header"><span>Recents</span><button type="button" class="text-link-btn" id="btn-clear-search-history">Clear</button></div>` +
     matched
       .map(
         ({ item, idx }) => `
       <div class="autocomplete-row">
         <button type="button" class="autocomplete-item" data-hist-pick="${idx}">
-          <span>${Number.isFinite(item.lat) ? "🕒" : "🔎"}</span>
+          ${Number.isFinite(item.lat) ? AC_ICON_CLOCK : AC_ICON_SEARCH}
           <span>
             <div class="autocomplete-item-title">${escapeHtml(item.name)}</div>
             <div class="autocomplete-item-sub">${escapeHtml(
@@ -1486,7 +1491,7 @@ function renderSearchHistoryDropdown(filterText = "") {
             )}${item.timestamp ? ` · ${escapeHtml(formatRelativeTime(item.timestamp))}` : ""}</div>
           </span>
         </button>
-        <button type="button" class="icon-btn small autocomplete-remove-btn" data-hist-del="${idx}" title="Remove from history" aria-label="Remove ${escapeHtml(item.name)} from history">✕</button>
+        <button type="button" class="icon-btn small autocomplete-remove-btn" data-hist-del="${idx}" title="Remove from Recents" aria-label="Remove ${escapeHtml(item.name)} from history">${AC_ICON_CLOSE}</button>
       </div>
     `
       )
@@ -1575,7 +1580,7 @@ function wireGlobalControls() {
             ({ item, idx }) => `
           <div class="autocomplete-row">
             <button type="button" class="autocomplete-item" data-ac-hist="${idx}">
-              <span>${Number.isFinite(item.lat) ? "🕒" : "🔎"}</span>
+              ${Number.isFinite(item.lat) ? AC_ICON_CLOCK : AC_ICON_SEARCH}
               <span>
                 <div class="autocomplete-item-title">${escapeHtml(item.name)}</div>
                 <div class="autocomplete-item-sub">Recent · ${escapeHtml(
@@ -1592,7 +1597,7 @@ function wireGlobalControls() {
           .map(
             (item, i) => `
           <button type="button" class="autocomplete-item" data-ac-idx="${i}">
-            <span>📍</span>
+            ${AC_ICON_PIN}
             <span>
               <div class="autocomplete-item-title">${escapeHtml(item.name)}</div>
               <div class="autocomplete-item-sub">${escapeHtml(item.subtitle || formatCoords(item.lat, item.lng))}</div>

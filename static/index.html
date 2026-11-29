@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlas Maps — Accurate Global Navigation &amp; Explorer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <title>Atlas Maps — Global Navigation &amp; Explorer</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
@@ -24,34 +21,34 @@
     <!-- Map Unavailable Fallback Banner -->
     <div id="map-fallback" class="map-fallback hidden" role="alert">
       <div class="map-fallback-card">
-        <h2>Map Renderer Notice</h2>
-        <p id="map-fallback-msg">Initializing map tiles…</p>
+        <h2>Map Renderer Unavailable</h2>
+        <p id="map-fallback-msg">Loading map tiles…</p>
       </div>
     </div>
 
-    <!-- Top-Left Floating Omni-Search & Category Chips -->
+    <!-- Top-Left Floating Search Pill & Category Filter Bar -->
     <header class="floating-top-bar" aria-label="Search and Categories">
       <div class="search-omni-wrap">
-        <button id="btn-menu-saved" class="icon-btn" title="Saved places &amp; history" aria-label="Saved places and history">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button id="btn-menu-saved" class="icon-btn" title="Sidebar: Favorites &amp; Recents" aria-label="Saved places and history">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
         </button>
         <input
           id="search-input"
           type="text"
           class="search-input"
-          placeholder="Search Atlas Maps (place, address, or lat, lng)"
+          placeholder="Search Maps or coordinates"
           autocomplete="off"
           aria-label="Search places or coordinates"
         />
-        <button id="btn-search-clear" class="icon-btn hidden" title="Clear search" aria-label="Clear search">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <button id="btn-search-clear" class="icon-btn clear-glyph hidden" title="Clear search" aria-label="Clear search">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7.707 6.293a1 1 0 00-1.414 1.414L8.586 10l-2.293 2.293a1 1 0 101.414 1.414L10 11.414l2.293 2.293a1 1 0 001.414-1.414L11.414 10l2.293-2.293a1 1 0 00-1.414-1.414L10 8.586 7.707 6.293z" clip-rule="evenodd"/></svg>
         </button>
         <button id="btn-search-go" class="icon-btn primary-icon" title="Search" aria-label="Run search">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19.5 19.5l-4.2-4.2"/></svg>
         </button>
         <span class="omni-divider" aria-hidden="true"></span>
         <button id="btn-open-directions" class="icon-btn directions-trigger" title="Directions" aria-label="Open directions">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21.71 11.29l-9-9a1 1 0 00-1.42 0l-9 9a1 1 0 000 1.42l9 9a1 1 0 001.42 0l9-9a1 1 0 000-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 011-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13.41 2.59a2 2 0 00-2.82 0l-8 8a2 2 0 000 2.82l8 8a2 2 0 002.82 0l8-8a2 2 0 000-2.82l-8-8zM14 14.5V12h-4v2.5a.75.75 0 01-1.5 0V11.5A1.5 1.5 0 0110 10h4V7.5l3.5 3.25-3.5 3.75z"/></svg>
         </button>
       </div>
 
@@ -60,26 +57,56 @@
 
       <!-- Quick Category Chips -->
       <div class="category-chips" role="toolbar" aria-label="Explore categories">
-        <button class="chip-btn" data-category="restaurant">Restaurants</button>
-        <button class="chip-btn" data-category="cafe">Coffee</button>
-        <button class="chip-btn" data-category="hotel">Hotels</button>
-        <button class="chip-btn" data-category="fuel">Gas</button>
-        <button class="chip-btn" data-category="supermarket">Groceries</button>
-        <button class="chip-btn" data-category="hospital">Hospitals</button>
-        <button class="chip-btn" data-category="parking">Parking</button>
-        <button class="chip-btn" data-category="charging_station">EV Charging</button>
-        <button class="chip-btn" data-category="atm">ATMs</button>
-        <button class="chip-btn" data-category="transit">Transit</button>
+        <button class="chip-btn" data-category="restaurant">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a2 2 0 004 0V3M7 3v14M14 3v6a2 2 0 01-2 2h0v6M14 3c1.5 1.5 2 3.5 2 6h-2"/></svg>
+          <span>Restaurants</span>
+        </button>
+        <button class="chip-btn" data-category="cafe">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9v5a4 4 0 01-4 4H8a4 4 0 01-4-4V7zM13 8h2a2 2 0 010 4h-2M6 3.5v1.5M9.5 3.5v1.5"/></svg>
+          <span>Coffee</span>
+        </button>
+        <button class="chip-btn" data-category="hotel">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V6M3 12h14v4M17 16v-3a3 3 0 00-3-3H8v2M5.5 9.5a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z"/></svg>
+          <span>Hotels</span>
+        </button>
+        <button class="chip-btn" data-category="fuel">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="8" height="12" rx="1.5"/><path d="M6.5 7.5h3M12 8l2.5 2.5V15a1 1 0 01-2 0v-3.5"/></svg>
+          <span>Gas</span>
+        </button>
+        <button class="chip-btn" data-category="supermarket">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2 8.5h8.5l1.5-5.5H6"/><circle cx="8" cy="15.5" r="1.2"/><circle cx="14.5" cy="15.5" r="1.2"/></svg>
+          <span>Groceries</span>
+        </button>
+        <button class="chip-btn" data-category="hospital">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M10 7v6M7 10h6"/></svg>
+          <span>Hospitals</span>
+        </button>
+        <button class="chip-btn" data-category="parking">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M8 13V7h2.5a2 2 0 010 4H8"/></svg>
+          <span>Parking</span>
+        </button>
+        <button class="chip-btn" data-category="charging_station">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L5.5 11H10l-1 6L14.5 9H10l1-6z"/></svg>
+          <span>EV Charging</span>
+        </button>
+        <button class="chip-btn" data-category="atm">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 9h14M6.5 12.5h3"/></svg>
+          <span>ATMs</span>
+        </button>
+        <button class="chip-btn" data-category="transit">
+          <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="10" height="11" rx="2.5"/><path d="M5 10h10M7 14.5L5.5 17M13 14.5l1.5 2.5"/></svg>
+          <span>Transit</span>
+        </button>
       </div>
     </header>
 
-    <!-- Collapsible Side Drawer -->
+    <!-- Collapsible Floating Inspector Sidebar -->
     <aside id="side-drawer" class="side-drawer hidden" aria-label="Details and Navigation Panel">
       <div class="drawer-header">
         <span id="drawer-title" class="drawer-title">Details</span>
         <div class="drawer-header-actions">
-          <button id="btn-drawer-collapse" class="icon-btn small" title="Close panel" aria-label="Close panel">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <button id="btn-drawer-collapse" class="icon-btn close-circle small" title="Close" aria-label="Close panel">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17 7L7 17M7 7l10 10"/></svg>
           </button>
         </div>
       </div>
@@ -89,33 +116,35 @@
       </div>
     </aside>
 
-    <!-- Active Navigation Turn Banner (Top-Center when simulating/navigating) -->
+    <!-- Active Navigation Turn Banner -->
     <div id="nav-live-banner" class="nav-live-banner hidden" role="region" aria-label="Live Turn Guidance">
       <div class="nav-banner-main">
         <span id="nav-banner-icon" class="nav-banner-icon">↑</span>
         <div class="nav-banner-text">
-          <div id="nav-banner-instruction" class="nav-banner-instruction">Head straight</div>
+          <div id="nav-banner-instruction" class="nav-banner-instruction">Continue straight</div>
           <div id="nav-banner-meta" class="nav-banner-meta">0 m remaining</div>
         </div>
       </div>
       <div class="nav-banner-controls">
-        <button id="btn-nav-voice" class="pill-btn small" title="Toggle voice guidance">Voice: Off</button>
+        <button id="btn-nav-voice" class="pill-btn small" title="Toggle spoken directions">Voice: Off</button>
         <button id="btn-nav-pause" class="pill-btn small">Pause</button>
-        <button id="btn-nav-stop" class="pill-btn small danger">Exit</button>
+        <button id="btn-nav-stop" class="pill-btn small danger">End</button>
       </div>
     </div>
 
-    <!-- Measure Distance / Area Floating Card -->
+    <!-- Measure Distance & Area Floating Card -->
     <div id="measure-card" class="measure-card hidden" role="region" aria-label="Distance and Area Measurement">
       <div class="measure-header">
-        <strong>Measure Distance &amp; Area</strong>
-        <button id="btn-measure-close" class="icon-btn small" aria-label="Close measure tool">✕</button>
+        <strong>Measure</strong>
+        <button id="btn-measure-close" class="icon-btn close-circle small" aria-label="Close measure tool">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17 7L7 17M7 7l10 10"/></svg>
+        </button>
       </div>
-      <p class="measure-hint">Click anywhere on the map to add measurement points. Close back to the first point or add 3+ points for area.</p>
+      <p class="measure-hint">Click the map to place points. Add 3 or more points to calculate area.</p>
       <div class="measure-stats">
-        <div><span>Total Distance:</span> <strong id="measure-distance">0 m</strong></div>
-        <div><span>Polygon Area:</span> <strong id="measure-area">0 m²</strong></div>
-        <div><span>Points:</span> <strong id="measure-count">0</strong></div>
+        <div><span>Distance</span> <strong id="measure-distance">0 m</strong></div>
+        <div><span>Area</span> <strong id="measure-area">0 m²</strong></div>
+        <div><span>Points</span> <strong id="measure-count">0</strong></div>
       </div>
       <div class="measure-actions">
         <button id="btn-measure-undo" class="pill-btn small">Undo</button>
@@ -126,30 +155,30 @@
     <!-- Live Traffic Legend & Status Card -->
     <div id="traffic-card" class="traffic-card hidden" role="region" aria-label="Live Traffic Status">
       <div class="traffic-card-head">
-        <strong>Traffic &amp; Road Conditions</strong>
+        <strong>Traffic Conditions</strong>
         <span id="traffic-source-badge" class="badge">OSM Live</span>
       </div>
       <div class="traffic-legend">
-        <span><i class="leg-dot fast"></i>Fast</span>
+        <span><i class="leg-dot fast"></i>Clear</span>
         <span><i class="leg-dot mod"></i>Moderate</span>
         <span><i class="leg-dot slow"></i>Heavy</span>
-        <span><i class="leg-dot closed"></i>Roadwork / Incident</span>
+        <span><i class="leg-dot closed"></i>Closure / Work</span>
       </div>
-      <div id="traffic-status-note" class="step-meta">Checking live incidents…</div>
+      <div id="traffic-status-note" class="step-meta">Checking traffic…</div>
     </div>
 
-    <!-- Bottom-Left Layer Switcher & Info -->
+    <!-- Bottom-Left Map Style & Details Switcher -->
     <div class="bottom-left-dock">
       <div class="layers-widget">
-        <button id="btn-layers-toggle" class="layers-thumb-btn" aria-expanded="false" aria-label="Map layers">
+        <button id="btn-layers-toggle" class="layers-thumb-btn" aria-expanded="false" aria-label="Map views and layers">
           <span class="layers-thumb-preview" id="layers-thumb-preview"></span>
-          <span class="layers-thumb-label">Layers</span>
+          <span class="layers-thumb-label">Maps</span>
         </button>
-        <div id="layers-popover" class="layers-popover hidden" role="dialog" aria-label="Map types and overlays">
-          <div class="layers-section-title">Map Type</div>
+        <div id="layers-popover" class="layers-popover hidden" role="dialog" aria-label="Map styles and details">
+          <div class="layers-section-title">Choose Map</div>
           <div class="layer-style-grid">
             <button class="style-card active" data-style="street">
-              <span class="swatch swatch-street"></span><span>Default</span>
+              <span class="swatch swatch-street"></span><span>Explore</span>
             </button>
             <button class="style-card" data-style="satellite">
               <span class="swatch swatch-satellite"></span><span>Satellite</span>
@@ -158,23 +187,23 @@
               <span class="swatch swatch-terrain"></span><span>Terrain</span>
             </button>
             <button class="style-card" data-style="dark">
-              <span class="swatch swatch-dark"></span><span>Night</span>
+              <span class="swatch swatch-dark"></span><span>Dark</span>
             </button>
           </div>
           <div class="layers-section-title">Map Details</div>
           <div class="layer-overlays-list">
-            <label class="toggle-row"><input type="checkbox" id="toggle-globe" checked /> <span>3D Earth Globe</span></label>
-            <label class="toggle-row"><input type="checkbox" id="toggle-3d-buildings" checked /> <span>3D Buildings</span></label>
-            <label class="toggle-row"><input type="checkbox" id="toggle-3d-terrain" checked /> <span>3D Terrain Elevation</span></label>
-            <label class="toggle-row"><input type="checkbox" id="toggle-traffic-overlay" /> <span>Live Traffic &amp; Incidents</span></label>
-            <label class="toggle-row"><input type="checkbox" id="toggle-transit-overlay" /> <span>Public Transit Lines</span></label>
-            <label class="toggle-row"><input type="checkbox" id="toggle-bike-overlay" /> <span>Cycling Routes</span></label>
-            <label class="toggle-row"><input type="checkbox" id="toggle-street-photos" /> <span>360° Street View Coverage</span></label>
+            <label class="toggle-row"><span>3D Globe</span><input type="checkbox" class="apple-switch" id="toggle-globe" checked /></label>
+            <label class="toggle-row"><span>3D Buildings</span><input type="checkbox" class="apple-switch" id="toggle-3d-buildings" checked /></label>
+            <label class="toggle-row"><span>Elevation</span><input type="checkbox" class="apple-switch" id="toggle-3d-terrain" checked /></label>
+            <label class="toggle-row"><span>Traffic</span><input type="checkbox" class="apple-switch" id="toggle-traffic-overlay" /></label>
+            <label class="toggle-row"><span>Transit</span><input type="checkbox" class="apple-switch" id="toggle-transit-overlay" /></label>
+            <label class="toggle-row"><span>Cycling</span><input type="checkbox" class="apple-switch" id="toggle-bike-overlay" /></label>
+            <label class="toggle-row"><span>Look Around Coverage</span><input type="checkbox" class="apple-switch" id="toggle-street-photos" /></label>
           </div>
-          <div class="layers-section-title">Live Traffic &amp; Units</div>
+          <div class="layers-section-title">Preferences</div>
           <div class="layer-overlays-list">
             <div class="traffic-key-row">
-              <input type="password" id="input-tomtom-key" class="compact-input" placeholder="TomTom API key (optional live flow)" aria-label="TomTom API key" />
+              <input type="password" id="input-tomtom-key" class="compact-input" placeholder="TomTom key (live speeds)" aria-label="TomTom API key" />
               <button id="btn-save-tomtom-key" class="pill-btn small">Save</button>
             </div>
             <label class="toggle-row">
@@ -189,32 +218,40 @@
       </div>
     </div>
 
-    <!-- Bottom-Right Controls + Scale/Coords -->
+    <!-- Bottom-Right Controls & Telemetry -->
     <div class="bottom-right-dock">
       <div class="map-controls-stack">
-        <button id="btn-world-view" class="ctrl-btn text-ctrl" title="Zoom out to whole Earth globe" aria-label="Zoom to whole Earth">🌍</button>
-        <button id="btn-locate-me" class="ctrl-btn" title="Your location" aria-label="Center on your location">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <button id="btn-world-view" class="ctrl-btn" title="Zoom out to 3D Globe" aria-label="Zoom to whole Earth">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/></svg>
         </button>
-        <button id="btn-toggle-3d" class="ctrl-btn text-ctrl" title="Toggle 2D / 3D tilt &amp; terrain" aria-label="Toggle 3D View">3D</button>
-        <button id="btn-view-360" class="ctrl-btn text-ctrl ctrl-360" title="Open 360° Street &amp; Panorama View" aria-label="Open 360° View">360°</button>
-        <button id="btn-compass-reset" class="ctrl-btn" title="Reset north" aria-label="Reset bearing north">
-          <svg id="compass-needle" viewBox="0 0 24 24" width="18" height="18"><polygon points="12,3 15,12 12,10 9,12" fill="#e53935"/><polygon points="12,21 15,12 12,14 9,12" fill="#64748b"/></svg>
+        <button id="btn-locate-me" class="ctrl-btn locate-btn" title="Current Location" aria-label="Center on your location">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 21 3 13 21 11 13 3 11"/></svg>
+        </button>
+        <button id="btn-toggle-3d" class="ctrl-btn text-ctrl" title="Switch 2D / 3D Perspective" aria-label="Toggle 3D View">3D</button>
+        <button id="btn-view-360" class="ctrl-btn text-ctrl ctrl-360" title="Look Around (360°)" aria-label="Open Look Around 360° View">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11a4 4 0 100 8 4 4 0 000-8zM17 11a4 4 0 100 8 4 4 0 000-8zM11 14h2M5 12l2.2-5.5A1.5 1.5 0 018.6 5.5H10M19 12l-2.2-5.5a1.5 1.5 0 00-1.4-1H14"/></svg>
+        </button>
+        <button id="btn-compass-reset" class="ctrl-btn" title="Reset North" aria-label="Reset bearing north">
+          <svg id="compass-needle" viewBox="0 0 24 24" width="17" height="17"><polygon points="12,3 14.8,12 12,10.2 9.2,12" fill="#ff3b30"/><polygon points="12,21 14.8,12 12,13.8 9.2,12" fill="#8e8e93"/></svg>
         </button>
         <div class="zoom-group">
-          <button id="btn-zoom-in" class="ctrl-btn" title="Zoom in" aria-label="Zoom in">+</button>
-          <button id="btn-zoom-out" class="ctrl-btn" title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="btn-zoom-in" class="ctrl-btn" title="Zoom In" aria-label="Zoom in">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="btn-zoom-out" class="ctrl-btn" title="Zoom Out" aria-label="Zoom out">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          </button>
         </div>
-        <button id="btn-measure-tool" class="ctrl-btn" title="Measure distance &amp; area" aria-label="Measure distance">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17L17 3l4 4L7 21H3v-4z"/><path d="M14 6l2 2M11 9l2 2M8 12l2 2"/></svg>
+        <button id="btn-measure-tool" class="ctrl-btn" title="Measure Distance" aria-label="Measure distance">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21H3v-4z"/><path d="M14 6l2 2M11 9l2 2M8 12l2 2"/></svg>
         </button>
       </div>
 
       <div class="telemetry-bar" aria-label="Map scale and cursor coordinates">
         <span id="cursor-coords" title="Click to copy map center">0.00000, 0.00000</span>
-        <span class="telemetry-sep">|</span>
+        <span class="telemetry-sep">·</span>
         <span id="zoom-readout">Z 2.0</span>
-        <span class="telemetry-sep">|</span>
+        <span class="telemetry-sep">·</span>
         <span id="attribution-note">OSM · Esri · Valhalla · OSRM</span>
       </div>
     </div>
@@ -222,14 +259,14 @@
     <!-- Right-Click Map Context Menu -->
     <div id="context-menu" class="context-menu hidden" role="menu" aria-label="Map actions">
       <div class="context-coords-header" id="ctx-coords-label">0.00000, 0.00000</div>
-      <button class="ctx-item" data-action="whats-here">What’s here?</button>
-      <button class="ctx-item" data-action="dir-from">Directions from here</button>
-      <button class="ctx-item" data-action="dir-to">Directions to here</button>
-      <button class="ctx-item" data-action="add-stop">Add as route stop</button>
-      <button class="ctx-item" data-action="measure-from">Measure distance</button>
-      <button class="ctx-item" data-action="nearby">Search nearby places</button>
-      <button class="ctx-item" data-action="street-photos">Open 360° View here</button>
-      <button class="ctx-item" data-action="copy-coords">Copy coordinates</button>
+      <button class="ctx-item" data-action="whats-here">Location Details</button>
+      <button class="ctx-item" data-action="dir-from">Directions From Here</button>
+      <button class="ctx-item" data-action="dir-to">Directions To Here</button>
+      <button class="ctx-item" data-action="add-stop">Add Stop</button>
+      <button class="ctx-item" data-action="measure-from">Measure Distance</button>
+      <button class="ctx-item" data-action="nearby">Search Nearby</button>
+      <button class="ctx-item" data-action="street-photos">Look Around (360°)</button>
+      <button class="ctx-item" data-action="copy-coords">Copy Coordinates</button>
     </div>
 
     <!-- 3D View Controls HUD Bar -->
@@ -238,21 +275,23 @@
       <button id="btn-tilt-less" class="pill-btn small" title="Reduce tilt">− Tilt</button>
       <button id="btn-tilt-more" class="pill-btn small" title="Increase tilt">+ Tilt</button>
       <button id="btn-orbit-3d" class="pill-btn small" title="Smooth 360° aerial orbit around target">↻ 360° Orbit</button>
-      <button id="btn-quick-terrain" class="pill-btn small active" title="Toggle 3D terrain elevation">Terrain</button>
+      <button id="btn-quick-terrain" class="pill-btn small active" title="Toggle 3D terrain elevation">Elevation</button>
       <button id="btn-exit-3d" class="pill-btn small" title="Return to flat 2D view">2D</button>
     </div>
 
-    <!-- 360° Street & Panorama Viewer Modal -->
-    <div id="street-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="360° Street View and Panorama">
+    <!-- Look Around / 360° Panorama Modal -->
+    <div id="street-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Look Around and 360° View">
       <div class="modal-card street-modal-card">
         <div class="modal-header street-modal-header">
           <div class="street-modal-title-group">
-            <span id="street-mode-badge" class="badge">360° View</span>
-            <strong id="street-modal-title">360° Street &amp; Panorama View</strong>
+            <span id="street-mode-badge" class="badge">Look Around</span>
+            <strong id="street-modal-title">Look Around · 360° View</strong>
           </div>
           <div class="street-modal-actions">
             <button id="btn-pano-orbit-fallback" class="pill-btn small" title="Fly 3D 360° aerial orbit around this location">360° 3D Orbit</button>
-            <button id="btn-street-modal-close" class="icon-btn small" aria-label="Close 360° viewer">✕</button>
+            <button id="btn-street-modal-close" class="icon-btn close-circle small" aria-label="Close Look Around viewer">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M17 7L7 17M7 7l10 10"/></svg>
+            </button>
           </div>
         </div>
         <div id="street-modal-body" class="street-modal-body"></div>
