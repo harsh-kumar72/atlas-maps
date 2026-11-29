@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# Agent / workspace logs
+.gravitas/
+
+# Windows & macOS PyInstaller intermediates
+windows/build/
+windows/dist/
+windows/*.spec
+windows/atlas_maps.ico
+macos/build/
+macos/dist/
+macos/verification/
+macos/*.spec
+macos/atlas_maps.icns
+
+# Android local SDK & build outputs
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/app/src/main/assets/static/
+android/local.properties
+
+# Generated GitHub Pages staging bundle (Pages deploys ./static via Actions)
+releases/AtlasMaps-github-pages/
+releases/AtlasMaps-github-pages.zip
