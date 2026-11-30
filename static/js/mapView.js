@@ -399,6 +399,7 @@ export class MapController {
     this._orbitTargetPitch = 58;
     this._terrainApplied = false;
     this._activeProjection = null;
+    this._styleLoading = false;
     this.ready = false;
   }
 
@@ -472,6 +473,7 @@ export class MapController {
     };
 
     const onStyleReady = () => {
+      this._styleLoading = false;
       this.ready = true;
       this._terrainApplied = false;
       this._activeProjection = null;
@@ -487,7 +489,6 @@ export class MapController {
     };
 
     this.map.on("style.load", onStyleReady);
-    this.map.on("load", onStyleReady);
 
     // Load full HD vector + Earth photo style cleanly
     this.setStyle(style);
@@ -537,8 +538,17 @@ export class MapController {
     return true;
   }
 
+  _isStyleLoaded() {
+    return Boolean(this.map && !this._styleLoading && this.map.style?._loaded);
+  }
+
+  _readySource(sourceId) {
+    if (!this._isStyleLoaded()) return null;
+    return this.map.getSource(sourceId) || null;
+  }
+
   applyProjectionAndSky(forceProj = null) {
-    if (!this.map) return;
+    if (!this._isStyleLoaded()) return;
     try {
       const wantTerrain =
         Boolean(this.overlays.terrain3D) &&
@@ -620,7 +630,7 @@ export class MapController {
   }
 
   _ensureTrafficTileLayer() {
-    if (!this.map) return;
+    if (!this._isStyleLoaded()) return;
     const beforeLabels = this._firstSymbolLayerId();
     if (this.map.getLayer("traffic-flow-layer")) this.map.removeLayer("traffic-flow-layer");
     if (this.map.getLayer("traffic-baseline-layer")) this.map.removeLayer("traffic-baseline-layer");
@@ -914,11 +924,24 @@ export class MapController {
     const seq = ++this.styleSeq;
     const spec = await resolveStyleSpec(styleName);
     if (seq !== this.styleSeq || !this.map) return;
-    this.map.setStyle(spec);
+    this._styleLoading = true;
+    this._terrainApplied = false;
+    this._activeProjection = null;
+    try {
+      // Clear terrain & RTT synchronously before replacing Style so MapLibre's
+      // async loadJSON frame never renders terrain against an unloaded projection.
+      if (typeof this.map.setTerrain === "function" && this.map.getTerrain?.()) {
+        this.map.setTerrain(null);
+      }
+    } catch {
+      // Ignore if current style is already torn down
+    }
+    this.map.setStyle(spec, { diff: false });
   }
 
   setOverlay(name, enabled) {
     this.overlays[name] = Boolean(enabled);
+    if (!this._isStyleLoaded()) return;
     if (name === "traffic") {
       this._ensureTrafficTileLayer();
     }
@@ -929,7 +952,7 @@ export class MapController {
   }
 
   _applyTerrain() {
-    if (!this.map || typeof this.map.setTerrain !== "function") return;
+    if (!this._isStyleLoaded() || typeof this.map.setTerrain !== "function") return;
     const hasDem = Boolean(this.map.getSource("terrainDem"));
     const wantTerrain =
       Boolean(this.overlays.terrain3D) &&
@@ -959,7 +982,7 @@ export class MapController {
   }
 
   applyOverlayVisibility() {
-    if (!this.map) return;
+    if (!this._isStyleLoaded()) return;
     const setVis = (layerId, visible) => {
       if (this.map.getLayer(layerId)) {
         this.map.setLayoutProperty(layerId, "visibility", visible ? "visible" : "none");
@@ -982,8 +1005,7 @@ export class MapController {
   }
 
   redrawDestinationBuildings() {
-    if (!this.map || !this.map.getSource("dest-buildings-src")) return;
-    this.map.getSource("dest-buildings-src").setData(this.destBuildings);
+    this._readySource("dest-buildings-src")?.setData(this.destBuildings);
   }
 
   focusDestination3D(lat, lng) {
@@ -1002,7 +1024,7 @@ export class MapController {
   }
 
   highlightNearestVectorBuilding(lat, lng) {
-    if (!this.map) return false;
+    if (!this._isStyleLoaded()) return false;
     const styleLayers = this.map.getStyle()?.layers || [];
     const bldgLayers = styleLayers
       .filter(
@@ -1068,8 +1090,9 @@ export class MapController {
   }
 
   redrawTrafficIncidents() {
-    if (!this.map || !this.map.getSource("traffic-incidents-src")) return;
-    this.map.getSource("traffic-incidents-src").setData({
+    const src = this._readySource("traffic-incidents-src");
+    if (!src) return;
+    src.setData({
       type: "FeatureCollection",
       features: this.trafficIncidents.map((inc) => ({
         type: "Feature",
@@ -1168,7 +1191,8 @@ export class MapController {
   }
 
   redrawRoutes() {
-    if (!this.map || !this.map.getSource("routes-src")) return;
+    const src = this._readySource("routes-src");
+    if (!src) return;
     const features = (this.routeData.routes || []).map((r, idx) => ({
       type: "Feature",
       properties: { selected: idx === this.routeData.selectedIndex },
@@ -1177,15 +1201,16 @@ export class MapController {
         coordinates: r.geometry.map((p) => [p.lng, p.lat]),
       },
     }));
-    this.map.getSource("routes-src").setData({
+    src.setData({
       type: "FeatureCollection",
       features,
     });
   }
 
   highlightStep(lat, lng) {
-    if (!this.map || !this.map.getSource("step-highlight-src")) return;
-    this.map.getSource("step-highlight-src").setData({
+    const src = this._readySource("step-highlight-src");
+    if (!src) return;
+    src.setData({
       type: "FeatureCollection",
       features: [
         {
@@ -1217,8 +1242,7 @@ export class MapController {
   }
 
   redrawUserAccuracy() {
-    if (!this.map || !this.map.getSource("user-accuracy-src")) return;
-    this.map.getSource("user-accuracy-src").setData(this.userAccuracyData);
+    this._readySource("user-accuracy-src")?.setData(this.userAccuracyData);
   }
 
   _buildAccuracyPolygon(lat, lng, radiusM) {
@@ -1277,7 +1301,8 @@ export class MapController {
   }
 
   redrawMeasure() {
-    if (!this.map || !this.map.getSource("measure-src")) return;
+    const src = this._readySource("measure-src");
+    if (!src) return;
     const pts = this.measurePoints;
     const features = pts.map((p) => ({
       type: "Feature",
@@ -1301,7 +1326,7 @@ export class MapController {
         },
       });
     }
-    this.map.getSource("measure-src").setData({
+    src.setData({
       type: "FeatureCollection",
       features,
     });
